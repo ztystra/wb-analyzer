@@ -200,7 +200,7 @@ class WBScraper:
 
         except requests.exceptions.HTTPError as e:
             if e.response and e.response.status_code == 429:
-                print(f"⚠️ Rate limited on search, waiting 30s...")
+                print("⚠️ Rate limited on search, waiting 30s...")
                 time.sleep(30)
                 return self.search_products(query, limit)  # Retry once
             print(f"❌ Error searching: {e}")
