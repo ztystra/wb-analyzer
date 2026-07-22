@@ -109,7 +109,10 @@ class AIAnalyzer:
         if self.deepseek_client:
             try:
                 response = self.deepseek_client.chat.completions.create(
-                    model=self.deepseek_model, messages=messages, temperature=0.7, max_tokens=2000
+                    model=self.deepseek_model,
+                    messages=messages,
+                    temperature=0.7,
+                    max_tokens=2000,
                 )
                 return response.choices[0].message.content
             except Exception as e:
@@ -118,7 +121,10 @@ class AIAnalyzer:
         if self.groq_client:
             try:
                 response = self.groq_client.chat.completions.create(
-                    model=self.groq_model, messages=messages, temperature=0.7, max_tokens=2000
+                    model=self.groq_model,
+                    messages=messages,
+                    temperature=0.7,
+                    max_tokens=2000,
                 )
                 return response.choices[0].message.content
             except Exception as e:

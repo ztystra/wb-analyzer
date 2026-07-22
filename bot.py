@@ -7,7 +7,13 @@ import logging
 
 from dotenv import load_dotenv
 from telegram import Update, ReplyKeyboardMarkup, KeyboardButton
-from telegram.ext import Application, CommandHandler, MessageHandler, ContextTypes, filters
+from telegram.ext import (
+    Application,
+    CommandHandler,
+    MessageHandler,
+    ContextTypes,
+    filters,
+)
 
 from wb_scraper import WBScraper
 from ai_analyzer import AIAnalyzer
@@ -25,7 +31,10 @@ logger = logging.getLogger(__name__)
 main_keyboard = ReplyKeyboardMarkup(
     [
         [KeyboardButton("🔍 Поиск товара"), KeyboardButton("📊 Анализ конкурентов")],
-        [KeyboardButton("💡 Сгенерировать описание"), KeyboardButton("🏷 SEO ключевые слова")],
+        [
+            KeyboardButton("💡 Сгенерировать описание"),
+            KeyboardButton("🏷 SEO ключевые слова"),
+        ],
         [KeyboardButton("📋 Мои товары"), KeyboardButton("❓ Помощь")],
     ],
     resize_keyboard=True,
@@ -76,13 +85,17 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     # Menu buttons
     if text == "🔍 Поиск товара":
-        await update.message.reply_text("Отправьте артикул товара или поисковый запрос:")
+        await update.message.reply_text(
+            "Отправьте артикул товара или поисковый запрос:"
+        )
         return
 
     if text == "📊 Анализ конкурентов":
         product = user_products.get(user_id)
         if not product:
-            await update.message.reply_text("Сначала отправьте артикул товара для анализа.")
+            await update.message.reply_text(
+                "Сначала отправьте артикул товара для анализа."
+            )
             return
 
         await update.message.reply_text("🔄 Анализирую конкурентов...")

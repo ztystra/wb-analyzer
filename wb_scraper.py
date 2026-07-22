@@ -69,7 +69,13 @@ class WBScraper:
 
         try:
             # WB API для детальной информации
-            params = {"appType": "1", "curr": "rub", "dest": "-1257786", "spp": "30", "nm": article}
+            params = {
+                "appType": "1",
+                "curr": "rub",
+                "dest": "-1257786",
+                "spp": "30",
+                "nm": article,
+            }
 
             response = self.session.get(self.DETAIL_URL, params=params, timeout=10)
             response.raise_for_status()
@@ -84,7 +90,9 @@ class WBScraper:
             price_info = product_data.get("sizes", [{}])[0].get("price", {})
             price = price_info.get("total", 0) / 100
             original_price = price_info.get("basic", 0) / 100
-            discount = int((1 - price / original_price) * 100) if original_price > 0 else 0
+            discount = (
+                int((1 - price / original_price) * 100) if original_price > 0 else 0
+            )
 
             product = Product(
                 article=article,
@@ -136,7 +144,9 @@ class WBScraper:
                 price_info = item.get("sizes", [{}])[0].get("price", {})
                 price = price_info.get("total", 0) / 100
                 original_price = price_info.get("basic", 0) / 100
-                discount = int((1 - price / original_price) * 100) if original_price > 0 else 0
+                discount = (
+                    int((1 - price / original_price) * 100) if original_price > 0 else 0
+                )
 
                 products.append(
                     Product(
@@ -203,6 +213,8 @@ class WBScraper:
                 "max_price": round(max_price, 2),
                 "avg_rating": round(avg_rating, 2),
                 "competitor_count": len(similar),
-                "price_position": "ниже средней" if product.price < avg_price else "выше средней",
+                "price_position": (
+                    "ниже средней" if product.price < avg_price else "выше средней"
+                ),
             },
         }
