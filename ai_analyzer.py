@@ -13,17 +13,19 @@ class AIAnalyzer:
     def __init__(self):
         # DeepSeek API (primary)
         self.deepseek_key = os.getenv("DEEPSEEK_API_KEY", "")
-        self.deepseek_client = OpenAI(
-            api_key=self.deepseek_key,
-            base_url="https://api.deepseek.com"
-        ) if self.deepseek_key else None
+        self.deepseek_client = (
+            OpenAI(api_key=self.deepseek_key, base_url="https://api.deepseek.com")
+            if self.deepseek_key
+            else None
+        )
 
         # Groq API (free fallback)
         self.groq_key = os.getenv("GROQ_API_KEY", "")
-        self.groq_client = OpenAI(
-            api_key=self.groq_key,
-            base_url="https://api.groq.com/openai/v1"
-        ) if self.groq_key else None
+        self.groq_client = (
+            OpenAI(api_key=self.groq_key, base_url="https://api.groq.com/openai/v1")
+            if self.groq_key
+            else None
+        )
 
         # Models
         self.deepseek_model = "deepseek-chat"
@@ -96,18 +98,18 @@ class AIAnalyzer:
     def _query(self, prompt: str) -> str:
         """Выполнить запрос к LLM."""
         messages = [
-            {"role": "system", "content": "Ты эксперт по e-commerce и маркетплейсам. Отвечай на русском языке."},
-            {"role": "user", "content": prompt}
+            {
+                "role": "system",
+                "content": "Ты эксперт по e-commerce и маркетплейсам. Отвечай на русском языке.",
+            },
+            {"role": "user", "content": prompt},
         ]
 
         # Пробуем DeepSeek, потом Groq
         if self.deepseek_client:
             try:
                 response = self.deepseek_client.chat.completions.create(
-                    model=self.deepseek_model,
-                    messages=messages,
-                    temperature=0.7,
-                    max_tokens=2000
+                    model=self.deepseek_model, messages=messages, temperature=0.7, max_tokens=2000
                 )
                 return response.choices[0].message.content
             except Exception as e:
@@ -116,10 +118,7 @@ class AIAnalyzer:
         if self.groq_client:
             try:
                 response = self.groq_client.chat.completions.create(
-                    model=self.groq_model,
-                    messages=messages,
-                    temperature=0.7,
-                    max_tokens=2000
+                    model=self.groq_model, messages=messages, temperature=0.7, max_tokens=2000
                 )
                 return response.choices[0].message.content
             except Exception as e:

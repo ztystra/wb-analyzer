@@ -7,9 +7,7 @@ import logging
 
 from dotenv import load_dotenv
 from telegram import Update, ReplyKeyboardMarkup, KeyboardButton
-from telegram.ext import (
-    Application, CommandHandler, MessageHandler, ContextTypes, filters
-)
+from telegram.ext import Application, CommandHandler, MessageHandler, ContextTypes, filters
 
 from wb_scraper import WBScraper
 from ai_analyzer import AIAnalyzer
@@ -19,8 +17,7 @@ load_dotenv()
 
 # Logging
 logging.basicConfig(
-    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-    level=logging.INFO
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s", level=logging.INFO
 )
 logger = logging.getLogger(__name__)
 
@@ -29,9 +26,9 @@ main_keyboard = ReplyKeyboardMarkup(
     [
         [KeyboardButton("🔍 Поиск товара"), KeyboardButton("📊 Анализ конкурентов")],
         [KeyboardButton("💡 Сгенерировать описание"), KeyboardButton("🏷 SEO ключевые слова")],
-        [KeyboardButton("📋 Мои товары"), KeyboardButton("❓ Помощь")]
+        [KeyboardButton("📋 Мои товары"), KeyboardButton("❓ Помощь")],
     ],
-    resize_keyboard=True
+    resize_keyboard=True,
 )
 
 # State
@@ -48,7 +45,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "/help — Помощь\n\n"
         "Или используйте кнопки меню 👇",
         reply_markup=main_keyboard,
-        parse_mode="Markdown"
+        parse_mode="Markdown",
     )
 
 
@@ -68,7 +65,7 @@ async def help_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "**Стоимость:**\n"
         "• Free: Groq API (14,400 запросов/день)\n"
         "• Paid: DeepSeek (~300₽/мес) для лучшего анализа",
-        parse_mode="Markdown"
+        parse_mode="Markdown",
     )
 
 
@@ -79,17 +76,13 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     # Menu buttons
     if text == "🔍 Поиск товара":
-        await update.message.reply_text(
-            "Отправьте артикул товара или поисковый запрос:"
-        )
+        await update.message.reply_text("Отправьте артикул товара или поисковый запрос:")
         return
 
     if text == "📊 Анализ конкурентов":
         product = user_products.get(user_id)
         if not product:
-            await update.message.reply_text(
-                "Сначала отправьте артикул товара для анализа."
-            )
+            await update.message.reply_text("Сначала отправьте артикул товара для анализа.")
             return
 
         await update.message.reply_text("🔄 Анализирую конкурентов...")
@@ -102,10 +95,7 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
             return
 
         analyzer = AIAnalyzer()
-        result = analyzer.analyze_pricing(
-            analysis["product"],
-            analysis["competitors"]
-        )
+        result = analyzer.analyze_pricing(analysis["product"], analysis["competitors"])
 
         await update.message.reply_text(
             f"📊 **Анализ конкурентов:**\n\n"
@@ -114,47 +104,43 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
             f"**Рейтинг:** {product.rating}/5\n\n"
             f"---\n\n"
             f"{result}",
-            parse_mode="Markdown"
+            parse_mode="Markdown",
         )
         return
 
     if text == "💡 Сгенерировать описание":
         product = user_products.get(user_id)
         if not product:
-            await update.message.reply_text(
-                "Сначала отправьте артикул товара."
-            )
+            await update.message.reply_text("Сначала отправьте артикул товара.")
             return
 
         await update.message.reply_text("🔄 Генерирую описание...")
 
         analyzer = AIAnalyzer()
         from dataclasses import asdict
+
         result = analyzer.generate_description(asdict(product))
 
         await update.message.reply_text(
-            f"💡 **Описание для товара:**\n\n{result}",
-            parse_mode="Markdown"
+            f"💡 **Описание для товара:**\n\n{result}", parse_mode="Markdown"
         )
         return
 
     if text == "🏷 SEO ключевые слова":
         product = user_products.get(user_id)
         if not product:
-            await update.message.reply_text(
-                "Сначала отправьте артикул товара."
-            )
+            await update.message.reply_text("Сначала отправьте артикул товара.")
             return
 
         await update.message.reply_text("🔄 Генерирую SEO ключевые слова...")
 
         analyzer = AIAnalyzer()
         from dataclasses import asdict
+
         result = analyzer.generate_seo_keywords(asdict(product))
 
         await update.message.reply_text(
-            f"🏷 **SEO ключевые слова:**\n\n{result}",
-            parse_mode="Markdown"
+            f"🏷 **SEO ключевые слова:**\n\n{result}", parse_mode="Markdown"
         )
         return
 
@@ -168,7 +154,7 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 f"**Бренд:** {product.brand}\n"
                 f"**Цена:** {product.price}₽\n"
                 f"**Рейтинг:** {product.rating}/5\n",
-                parse_mode="Markdown"
+                parse_mode="Markdown",
             )
         else:
             await update.message.reply_text("Пока нет товаров. Отправьте артикул.")
@@ -215,7 +201,7 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
         f"---\n"
         f"Выберите действие из меню 👇",
         reply_markup=main_keyboard,
-        parse_mode="Markdown"
+        parse_mode="Markdown",
     )
 
 

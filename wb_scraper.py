@@ -16,6 +16,7 @@ import requests
 @dataclass
 class Product:
     """Данные товара."""
+
     article: str
     name: str
     brand: str
@@ -44,8 +45,8 @@ class WBScraper:
     SEARCH_URL = "https://search.wb.ru/exactmatch/ru/common/v7/search"
     HEADERS = {
         "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
-                      "AppleWebKit/537.36 (KHTML, like Gecko) "
-                      "Chrome/120.0.0.0 Safari/537.36",
+        "AppleWebKit/537.36 (KHTML, like Gecko) "
+        "Chrome/120.0.0.0 Safari/537.36",
         "Accept": "application/json",
         "Accept-Language": "ru-RU,ru;q=0.9,en-US;q=0.8,en;q=0.7",
     }
@@ -68,13 +69,7 @@ class WBScraper:
 
         try:
             # WB API для детальной информации
-            params = {
-                "appType": "1",
-                "curr": "rub",
-                "dest": "-1257786",
-                "spp": "30",
-                "nm": article
-            }
+            params = {"appType": "1", "curr": "rub", "dest": "-1257786", "spp": "30", "nm": article}
 
             response = self.session.get(self.DETAIL_URL, params=params, timeout=10)
             response.raise_for_status()
@@ -104,7 +99,7 @@ class WBScraper:
                 url=f"{self.BASE_URL}/catalog/{product_data.get('id', article)}/detail.aspx",
                 image_url=f"https://basket-01.wbbasket.ru/vol{article[:4]}/part{article[:6]}/{article}/images/c246x328.jpg",
                 category=product_data.get("subjectId", ""),
-                characteristics={k: v for k, v in product_data.get("options", [])}
+                characteristics={k: v for k, v in product_data.get("options", [])},
             )
 
             # Кэшируем
@@ -129,7 +124,7 @@ class WBScraper:
                 "query": query,
                 "resultset": "catalog",
                 "spp": "30",
-                "suppressSpellcheck": "false"
+                "suppressSpellcheck": "false",
             }
 
             response = self.session.get(self.SEARCH_URL, params=params, timeout=10)
@@ -143,19 +138,21 @@ class WBScraper:
                 original_price = price_info.get("basic", 0) / 100
                 discount = int((1 - price / original_price) * 100) if original_price > 0 else 0
 
-                products.append(Product(
-                    article=str(item.get("id", "")),
-                    name=item.get("name", ""),
-                    brand=item.get("brand", ""),
-                    price=price,
-                    original_price=original_price,
-                    discount=discount,
-                    rating=item.get("reviewRating", 0),
-                    reviews_count=item.get("feedbacks", 0),
-                    sales_count=item.get("sale", 0),
-                    url=f"{self.BASE_URL}/catalog/{item.get('id', '')}/detail.aspx",
-                    image_url=f"https://basket-01.wbbasket.ru/vol{str(item.get('id', ''))[:4]}/part{str(item.get('id', ''))[:6]}/{item.get('id', '')}/images/c246x328.jpg"
-                ))
+                products.append(
+                    Product(
+                        article=str(item.get("id", "")),
+                        name=item.get("name", ""),
+                        brand=item.get("brand", ""),
+                        price=price,
+                        original_price=original_price,
+                        discount=discount,
+                        rating=item.get("reviewRating", 0),
+                        reviews_count=item.get("feedbacks", 0),
+                        sales_count=item.get("sale", 0),
+                        url=f"{self.BASE_URL}/catalog/{item.get('id', '')}/detail.aspx",
+                        image_url=f"https://basket-01.wbbasket.ru/vol{str(item.get('id', ''))[:4]}/part{str(item.get('id', ''))[:6]}/{item.get('id', '')}/images/c246x328.jpg",
+                    )
+                )
 
             return products
 
@@ -167,11 +164,13 @@ class WBScraper:
         """Получить историю цен (заглушка — WB не даёт историю бесплатно)."""
         # WB API не предоставляет историю цен напрямую
         # Для реального проекта нужен сторонний сервис или ежедневный парсинг
-        return [{
-            "date": datetime.now().isoformat(),
-            "price": 0,
-            "note": "History tracking requires daily scraping"
-        }]
+        return [
+            {
+                "date": datetime.now().isoformat(),
+                "price": 0,
+                "note": "History tracking requires daily scraping",
+            }
+        ]
 
     def analyze_competitors(self, article: str, limit: int = 5) -> dict:
         """Анализ конкурентов для товара."""
@@ -204,6 +203,6 @@ class WBScraper:
                 "max_price": round(max_price, 2),
                 "avg_rating": round(avg_rating, 2),
                 "competitor_count": len(similar),
-                "price_position": "ниже средней" if product.price < avg_price else "выше средней"
-            }
+                "price_position": "ниже средней" if product.price < avg_price else "выше средней",
+            },
         }
