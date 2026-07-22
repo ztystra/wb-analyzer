@@ -1,9 +1,12 @@
 """
 WB Scraper — Парсер товаров с Wildberries.
 Парсит HTML страниц товаров: цены, рейтинги, отзывы, характеристики.
+
+Использует внутренние API WB с задержками и ретраями для защиты от блокировки.
 """
 
 import json
+import random
 import time
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
@@ -11,6 +14,8 @@ from pathlib import Path
 from typing import Optional
 
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 
 
 @dataclass
@@ -54,8 +59,24 @@ class WBScraper:
     def __init__(self):
         self.session = requests.Session()
         self.session.headers.update(self.HEADERS)
+
+        # Retry strategy with backoff
+        retry_strategy = Retry(
+            total=3,
+            backoff_factor=1,
+            status_forcelist=[429, 500, 502, 503, 504],
+            allowed_methods=["GET"],
+        )
+        adapter = HTTPAdapter(max_retries=retry_strategy)
+        self.session.mount("https://", adapter)
+        self.session.mount("http://", adapter)
+
         self.cache_dir = Path("./cache")
         self.cache_dir.mkdir(exist_ok=True)
+
+    def _delay(self):
+        """Случайная задержка между запросами (1-3 сек)."""
+        time.sleep(random.uniform(1.0, 3.0))
 
     def get_product(self, article: str) -> Optional[Product]:
         """Получить данные товара по артикулу."""
@@ -66,6 +87,8 @@ class WBScraper:
             # Кэш на 1 час
             if time.time() - data.get("cached_at", 0) < 3600:
                 return Product(**{k: v for k, v in data.items() if k != "cached_at"})
+
+        self._delay()  # Задержка перед запросом
 
         try:
             # WB API для детальной информации
@@ -117,12 +140,21 @@ class WBScraper:
 
             return product
 
+        except requests.exceptions.HTTPError as e:
+            if e.response and e.response.status_code == 429:
+                print(f"⚠️ Rate limited on article {article}, waiting 30s...")
+                time.sleep(30)
+                return self.get_product(article)  # Retry once
+            print(f"❌ Error scraping article {article}: {e}")
+            return None
         except Exception as e:
             print(f"❌ Error scraping article {article}: {e}")
             return None
 
     def search_products(self, query: str, limit: int = 10) -> list[Product]:
         """Поиск товаров по запросу."""
+        self._delay()  # Задержка перед запросом
+
         try:
             params = {
                 "ab_testing": "false",
@@ -166,21 +198,21 @@ class WBScraper:
 
             return products
 
+        except requests.exceptions.HTTPError as e:
+            if e.response and e.response.status_code == 429:
+                print(f"⚠️ Rate limited on search, waiting 30s...")
+                time.sleep(30)
+                return self.search_products(query, limit)  # Retry once
+            print(f"❌ Error searching: {e}")
+            return []
         except Exception as e:
             print(f"❌ Error searching: {e}")
             return []
 
-    def get_price_history(self, article: str, days: int = 30) -> list[dict]:
-        """Получить историю цен (заглушка — WB не даёт историю бесплатно)."""
-        # WB API не предоставляет историю цен напрямую
-        # Для реального проекта нужен сторонний сервис или ежедневный парсинг
-        return [
-            {
-                "date": datetime.now().isoformat(),
-                "price": 0,
-                "note": "History tracking requires daily scraping",
-            }
-        ]
+    def get_current_price(self, article: str) -> Optional[float]:
+        """Получить текущую цену товара."""
+        product = self.get_product(article)
+        return product.price if product else None
 
     def analyze_competitors(self, article: str, limit: int = 5) -> dict:
         """Анализ конкурентов для товара."""
