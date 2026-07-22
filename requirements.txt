@@ -1,7 +1,7 @@
 requests>=2.31
 beautifulsoup4>=4.12
 lxml>=5.0
-openai>=1.35
+openai>=2.46.0
 python-telegram-bot>=21
 python-dotenv>=1
 pandas>=2.0
