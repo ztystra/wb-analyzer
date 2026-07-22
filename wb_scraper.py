@@ -3,17 +3,13 @@ WB Scraper — Парсер товаров с Wildberries.
 Парсит HTML страниц товаров: цены, рейтинги, отзывы, характеристики.
 """
 
-import re
 import json
 import time
-import hashlib
 from pathlib import Path
-from typing import Optional
-from dataclasses import dataclass, asdict, field
+from dataclasses import dataclass, asdict
 from datetime import datetime
 
 import requests
-from bs4 import BeautifulSoup
 
 
 @dataclass

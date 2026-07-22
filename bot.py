@@ -4,7 +4,6 @@ WB-Analyzer Bot — Telegram бот для анализа товаров Wildber
 
 import os
 import logging
-from pathlib import Path
 
 from dotenv import load_dotenv
 from telegram import Update, ReplyKeyboardMarkup, KeyboardButton
