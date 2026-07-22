@@ -6,7 +6,8 @@ WB Scraper — Парсер товаров с Wildberries.
 import json
 import time
 from pathlib import Path
-from dataclasses import dataclass, asdict
+from typing import Optional
+from dataclasses import dataclass, asdict, field
 from datetime import datetime
 
 import requests
