@@ -5,10 +5,10 @@ WB Scraper — Парсер товаров с Wildberries.
 
 import json
 import time
+from dataclasses import asdict, dataclass, field
+from datetime import datetime
 from pathlib import Path
 from typing import Optional
-from dataclasses import dataclass, asdict, field
-from datetime import datetime
 
 import requests
 

@@ -2,21 +2,16 @@
 WB-Analyzer Bot — Telegram бот для анализа товаров Wildberries.
 """
 
-import os
 import logging
+import os
 
 from dotenv import load_dotenv
-from telegram import Update, ReplyKeyboardMarkup, KeyboardButton
-from telegram.ext import (
-    Application,
-    CommandHandler,
-    MessageHandler,
-    ContextTypes,
-    filters,
-)
+from telegram import KeyboardButton, ReplyKeyboardMarkup, Update
+from telegram.ext import (Application, CommandHandler, ContextTypes,
+                          MessageHandler, filters)
 
-from wb_scraper import WBScraper
 from ai_analyzer import AIAnalyzer
+from wb_scraper import WBScraper
 
 # Load env
 load_dotenv()
