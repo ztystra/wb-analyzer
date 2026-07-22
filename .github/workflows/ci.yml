@@ -30,7 +30,7 @@ jobs:
         run: black --check bot.py wb_scraper.py ai_analyzer.py
       
       - name: Check imports
-        run: isort --check-only bot.py wb_scraper.py ai_analyzer.py
+        run: isort --profile black --check-only bot.py wb_scraper.py ai_analyzer.py
 
   docker:
     runs-on: ubuntu-latest
